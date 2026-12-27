@@ -1,8 +1,18 @@
-import re
 from decimal import Decimal, InvalidOperation
+import re
+
+_UNIT_ALIASES = {
+    "watt": "w",
+    "watts": "w",
+    "megapixel": "mp",
+    "megapixels": "mp",
+    "inches": "inch",
+}
 
 _TOKEN_PATTERN = re.compile(
-    r"(?<!\w)(\d+(?:,\d{3})*(?:\.\d+)?)\s*(%|mp|mah|w|hz|gb|tb|inch|in|mm|fps)?(?!\w)",
+    r"(?<!\w)(\d+(?:,\d{3})*(?:\.\d+)?)"
+    r"(?:\s*(%|mah|mp|megapixels?|watts?|w|hz|gb|tb|inches|inch|in|mm|fps)(?![a-z])"
+    r"|([a-z]+)(?![a-z]))?",
     re.IGNORECASE,
 )
 
@@ -10,18 +20,22 @@ _TOKEN_PATTERN = re.compile(
 def _norm_num(raw: str) -> str:
     cleaned = raw.replace(",", "")
     try:
-        val = Decimal(cleaned).normalize()
-        return format(val, "f")
+        return format(Decimal(cleaned).normalize(), "f")
     except InvalidOperation:
         return cleaned
+
+
+def _norm_unit(spaced_unit: str, glued_suffix: str) -> str:
+    raw = (spaced_unit or glued_suffix or "").lower().strip()
+    return _UNIT_ALIASES.get(raw, raw)
 
 
 def extract_fact_tokens(texts: list[str]) -> set[str]:
     tokens: set[str] = set()
     for text in texts:
-        for num, unit in _TOKEN_PATTERN.findall(text):
+        for num, spaced_unit, glued_suffix in _TOKEN_PATTERN.findall(text):
             n = _norm_num(num)
-            u = unit.lower().strip() if unit else ""
+            u = _norm_unit(spaced_unit, glued_suffix)
             tokens.add(f"{n}:{u}" if u else n)
     return tokens
 

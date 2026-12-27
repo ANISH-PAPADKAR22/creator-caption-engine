@@ -12,7 +12,7 @@ class GenerationError(RuntimeError):
 
 
 class GroundingError(GenerationError):
-    """Raised when fail_closed=True and ungrounded tokens remain after retry."""
+    """Raised when fail_closed=True and unverified tokens remain."""
 
     def __init__(self, message: str, unverified_tokens: list[str]) -> None:
         super().__init__(message)
@@ -23,22 +23,22 @@ async def _run_with_retries(
     provider_name: str,
     call_fn: ProviderFn,
     request: CaptionRequest,
-    base_prompt: str,
+    prompt: str,
     max_retries: int = 2,
     fail_closed: bool = False,
 ) -> CaptionResponse:
     last_err: Exception | None = None
-    prompt = base_prompt
-    grounding_retried = False
+    last_missing: list[str] = []
+    active_prompt = prompt
 
     for attempt in range(max_retries + 1):
         try:
-            raw_json = await call_fn(prompt)
+            raw_json = await call_fn(active_prompt)
             draft = CaptionDraft.model_validate_json(raw_json)
         except Exception as exc:
             last_err = exc
             if attempt < max_retries:
-                await asyncio.sleep(0.05 * (attempt + 1))
+                await asyncio.sleep(1.0 * (2**attempt))
             continue
 
         texts_to_check = [
@@ -49,27 +49,26 @@ async def _run_with_retries(
             draft.pinned_comment,
         ]
         grounded_ok, missing = check_grounded_numbers(request.verified_facts, texts_to_check)
-
-        if not grounded_ok and not grounding_retried:
-            grounding_retried = True
-            prompt = (
-                f"{base_prompt}\n"
-                f"GROUNDING FIX: Remove or replace these unverified tokens: {', '.join(missing)}."
-            )
-            continue
-
-        if not grounded_ok and fail_closed:
-            raise GroundingError(
-                f"{provider_name} failed grounding check: {missing}",
-                unverified_tokens=missing,
+        if grounded_ok or not fail_closed:
+            return CaptionResponse(
+                **draft.model_dump(),
+                provider_used=provider_name,  # type: ignore[arg-type]
+                grounded_check_passed=grounded_ok,
             )
 
-        return CaptionResponse(
-            **draft.model_dump(),
-            provider_used=provider_name,  # type: ignore[arg-type]
-            grounded_check_passed=grounded_ok,
+        last_missing = missing
+        if attempt < max_retries:
+            active_prompt = (
+                f"{prompt}\n\n"
+                f"GROUNDING FIX: Remove or rephrase these unverified tokens: {', '.join(missing)}"
+            )
+            await asyncio.sleep(0.05 * (attempt + 1))
+
+    if fail_closed and last_missing:
+        raise GroundingError(
+            f"Grounding check failed after {max_retries + 1} attempts",
+            unverified_tokens=last_missing,
         )
-
     raise GenerationError(f"{provider_name} failed after {max_retries + 1} attempts: {last_err}")
 
 
@@ -84,17 +83,30 @@ async def generate_caption_pack(
         f"Topic: {request.topic}\n"
         f"Format: {request.post_format}\n"
         f"Angle: {request.angle}\n"
-        f"Verified facts: {request.verified_facts}\n"
-        f"Post summary (what is actually shown): {request.post_summary or 'Not provided'}"
+        f"Verified facts: {request.verified_facts}"
     )
+    if request.post_summary:
+        prompt += f"\nPost summary: {request.post_summary}"
 
     try:
         return await _run_with_retries(
-            "gemini", primary_fn, request, prompt, max_retries=max_retries, fail_closed=fail_closed
+            "gemini",
+            primary_fn,
+            request,
+            prompt,
+            max_retries=max_retries,
+            fail_closed=fail_closed,
         )
+    except GroundingError:
+        raise
     except GenerationError:
         if fallback_fn is None:
             raise
         return await _run_with_retries(
-            "groq", fallback_fn, request, prompt, max_retries=max_retries, fail_closed=fail_closed
+            "groq",
+            fallback_fn,
+            request,
+            prompt,
+            max_retries=max_retries,
+            fail_closed=fail_closed,
         )

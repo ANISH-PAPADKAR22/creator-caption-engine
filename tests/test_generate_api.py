@@ -22,6 +22,7 @@ def test_generate_fail_closed_returns_422_with_unverified_tokens(monkeypatch):
     monkeypatch.setattr(main_module, "build_gemini_provider", lambda: fake_gemini)
     monkeypatch.setattr(main_module, "build_groq_provider", lambda: None)
     monkeypatch.delenv("ENGINE_API_KEY", raising=False)
+    monkeypatch.delenv("RENDER", raising=False)
 
     client = TestClient(main_module.app)
     response = client.post(

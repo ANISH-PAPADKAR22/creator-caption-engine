@@ -4,6 +4,7 @@ import os
 import secrets
 from typing import Literal
 
+from dotenv import load_dotenv
 from fastapi import FastAPI, File, Form, Header, HTTPException, UploadFile
 from PIL import Image, UnidentifiedImageError
 
@@ -16,6 +17,8 @@ from app.providers import (
 )
 from app.schemas import CaptionDraft, CaptionRequest, CaptionResponse
 
+load_dotenv()
+
 MAX_UPLOAD_BYTES = 5 * 1024 * 1024  # 5 MB
 
 app = FastAPI(title="Creator Caption Engine")
@@ -23,8 +26,13 @@ app = FastAPI(title="Creator Caption Engine")
 
 def _verify_api_key(x_api_key: str | None) -> None:
     expected = os.getenv("ENGINE_API_KEY")
+    if os.getenv("RENDER") and not expected:
+        raise HTTPException(
+            status_code=503,
+            detail="Server misconfigured: ENGINE_API_KEY not set",
+        )
     if not expected:
-        return  # Local dev mode: unset means auth is not enforced
+        return  # local dev only
     if not x_api_key or not secrets.compare_digest(x_api_key, expected):
         raise HTTPException(status_code=401, detail="Invalid or missing X-API-Key")
 
@@ -123,7 +131,7 @@ async def generate_with_image(
     except Exception as exc:
         raise HTTPException(status_code=422, detail=f"Invalid verified_facts JSON: {exc}") from exc
 
-    image_bytes = await image.read()
+    image_bytes = await image.read(MAX_UPLOAD_BYTES + 1)
     mime_type = _validate_image_bytes(image_bytes)
 
     prompt = (
