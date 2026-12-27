@@ -137,3 +137,12 @@ def test_grounding_error_does_not_trigger_groq_fallback():
         )
 
     assert groq_called is False
+
+
+def test_spelled_out_magnitude_words_flagged_when_ungrounded():
+    ok, missing = check_grounded_numbers(
+        ["Motorola Edge 60 Pro", "200 MP main sensor"],
+        ["Costs over a thousand dollars with 200 MP camera."],
+    )
+    assert not ok
+    assert "word:1000" in missing

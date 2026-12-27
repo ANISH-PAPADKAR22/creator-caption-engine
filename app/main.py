@@ -1,3 +1,5 @@
+from pathlib import Path
+from fastapi.responses import FileResponse
 from io import BytesIO
 import json
 import os
@@ -67,6 +69,15 @@ def _validate_image_bytes(data: bytes) -> str:
 @app.get("/health")
 async def health() -> dict[str, str]:
     return {"status": "ok"}
+
+
+UI_PATH = Path(__file__).with_name("ui.html")
+
+
+@app.get("/ui", include_in_schema=False)
+async def ui() -> FileResponse:
+    return FileResponse(UI_PATH, media_type="text/html")
+
 
 
 @app.post("/generate", response_model=CaptionResponse)
