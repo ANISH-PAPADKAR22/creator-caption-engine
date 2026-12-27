@@ -1,9 +1,9 @@
-﻿import asyncio
+import asyncio
 import json
 import pytest
 
 from app.facts_guard import check_grounded_numbers, extract_fact_tokens
-from app.generator import GroundingError, generate_caption_pack
+from app.generator import GenerationError, GroundingError, generate_caption_pack
 from app.schemas import CaptionRequest
 
 
@@ -43,7 +43,11 @@ def test_retry_fixes_ungrounded_token_then_passes():
 
     bad_payload = json.dumps(
         {
-            "hooks": ["60W charging on Edge 60 Pro?", "200 MP main sensor tested", "Worth upgrading in 2026?"],
+            "hooks": [
+                "60W charging on Edge 60 Pro?",
+                "200 MP main sensor tested",
+                "Worth upgrading in 2026?",
+            ],
             "visual_hook": "Camera bump closeup",
             "caption": "200 MP main sensor with 60W charging claim.",
             "cta": "Save this post",
@@ -53,7 +57,11 @@ def test_retry_fixes_ungrounded_token_then_passes():
     )
     fixed_payload = json.dumps(
         {
-            "hooks": ["Edge 60 Pro camera check", "200 MP main sensor tested", "Worth upgrading?"],
+            "hooks": [
+                "Edge 60 Pro camera check",
+                "200 MP main sensor tested",
+                "Worth upgrading?",
+            ],
             "visual_hook": "Camera bump closeup",
             "caption": "200 MP main sensor tested on Motorola Edge 60 Pro.",
             "cta": "Save this post",
@@ -75,7 +83,10 @@ def test_retry_fixes_ungrounded_token_then_passes():
 
 
 def test_fail_closed_raises_grounding_error():
-    req = CaptionRequest(topic="Edge 60 Pro", verified_facts=["Edge 60 Pro"])
+    req = CaptionRequest(
+        topic="Edge 60 Pro",
+        verified_facts=["Edge 60 Pro"],
+    )
     always_bad = json.dumps(
         {
             "hooks": ["60W fast", "Hook 2", "Hook 3"],
