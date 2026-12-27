@@ -3,239 +3,335 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Creator Caption Engine</title>
+  <title>Creator Caption Engine · @_techorbit_x</title>
   <style>
     :root {
-      --bg: #0B0F19;
-      --surface: #141B2D;
-      --surface-elev: #192238;
-      --border: #232C43;
-      --text: #E6EAF2;
-      --muted: #9AA4B8;
-      --accent: #6C7CFF;
-      --success: #2DD4BF;
-      --warn: #F5B942;
-      --error: #F87171;
-      --radius: 12px;
+      --bg: #090B10;
+      --surface: #111520;
+      --surface-2: #171D2C;
+      --surface-3: #1E263A;
+      --border: rgba(148, 163, 184, 0.16);
+      --border-strong: rgba(230, 173, 107, 0.42);
+      --text: #F1F5F9;
+      --muted: #9BA8BE;
+      --accent: #E6AD6B;
+      --accent-2: #7C8CFF;
+      --ink-dark: #0C0E14;
+      --ok: #2DD4BF;
+      --warn: #F59E0B;
+      --err: #FB7185;
+      --radius: 16px;
+      --ease: cubic-bezier(0.2, 0.9, 0.25, 1);
     }
 
     * { box-sizing: border-box; }
+    html, body { margin: 0; min-height: 100%; }
+
     body {
-      margin: 0;
-      min-height: 100vh;
-      background: var(--bg);
+      background:
+        radial-gradient(1100px 520px at 12% -10%, rgba(124, 140, 255, 0.14), transparent 60%),
+        radial-gradient(900px 460px at 92% 0%, rgba(230, 173, 107, 0.13), transparent 58%),
+        var(--bg);
       color: var(--text);
-      font-family: Inter, system-ui, "Segoe UI", sans-serif;
+      font-family: Inter, system-ui, -apple-system, "Segoe UI", sans-serif;
       font-size: 14px;
       line-height: 1.55;
-      font-weight: 400;
-      padding: 24px 16px;
+      padding: 24px 18px 48px;
     }
 
-    .wrap { max-width: 1160px; margin: 0 auto; }
+    .wrap { max-width: 1220px; margin: 0 auto; }
 
-    header {
+    /* Top bar */
+    .topbar {
       display: flex;
       flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
-      gap: 12px;
+      gap: 14px;
+      padding: 16px 22px;
       margin-bottom: 24px;
-      padding-bottom: 16px;
-      border-bottom: 1px solid var(--border);
+      border-radius: var(--radius);
+      background: linear-gradient(135deg, rgba(23, 29, 44, 0.92), rgba(17, 21, 32, 0.88));
+      border: 1px solid var(--border);
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.35);
     }
 
-    .brand { display: flex; align-items: center; gap: 10px; }
-    .logo-orbit {
-      transform-origin: 16px 16px;
-      animation: orbit 8s linear infinite;
+    .brand { display: flex; align-items: center; gap: 14px; }
+    .brand-title { margin: 0; font-size: 19px; font-weight: 700; letter-spacing: -0.02em; }
+    .brand-sub { font-size: 12.5px; color: var(--muted); }
+
+    .channel-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 7px 13px;
+      border-radius: 999px;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--accent);
+      background: rgba(230, 173, 107, 0.1);
+      border: 1px solid var(--border-strong);
+    }
+    .channel-dot {
+      width: 7px; height: 7px; border-radius: 50%;
+      background: var(--ok);
+      box-shadow: 0 0 10px var(--ok);
     }
 
-    h1 { margin: 0; font-size: 20px; font-weight: 600; letter-spacing: -0.015em; }
-    .subtitle { color: var(--muted); font-size: 13px; }
+    .orbit {
+      transform-box: fill-box;
+      transform-origin: center;
+      animation: spin 12s linear infinite;
+    }
 
-    .layout {
+    /* Main grid */
+    .grid {
       display: grid;
-      grid-template-columns: minmax(300px, 380px) 1fr;
+      grid-template-columns: minmax(320px, 390px) 1fr;
       gap: 24px;
       align-items: start;
     }
-    @media (max-width: 900px) { .layout { grid-template-columns: 1fr; } }
+    @media (max-width: 940px) { .grid { grid-template-columns: 1fr; } }
 
     .panel {
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: var(--radius);
       padding: 24px;
+      box-shadow: 0 16px 38px rgba(0, 0, 0, 0.3);
     }
 
-    .group { margin-bottom: 24px; }
-    .group:last-child { margin-bottom: 0; }
-    .group-title {
-      font-size: 12px;
-      font-weight: 600;
+    .sec-label {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.12em;
       text-transform: uppercase;
-      letter-spacing: 0.08em;
-      color: var(--muted);
-      margin-bottom: 12px;
+      color: var(--accent);
+      margin: 0 0 12px;
     }
+    .sec + .sec { margin-top: 22px; padding-top: 20px; border-top: 1px solid var(--border); }
 
-    .field { margin-bottom: 16px; }
-    label { display: block; font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.06em; color: var(--text); margin-bottom: 8px; }
-    .hint { display: block; font-size: 12px; color: var(--muted); margin-top: 6px; text-transform: none; letter-spacing: 0; font-weight: 400; }
+    .field { margin-bottom: 14px; }
+    .field:last-child { margin-bottom: 0; }
+    label {
+      display: block;
+      font-size: 11.5px;
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: #CBD5E1;
+      margin-bottom: 6px;
+    }
+    .hint { font-size: 12px; color: var(--muted); margin-top: 5px; }
 
     input[type="text"], input[type="password"], select, textarea {
       width: 100%;
       background: var(--bg);
       color: var(--text);
       border: 1px solid var(--border);
-      border-radius: 8px;
+      border-radius: 11px;
       padding: 10px 12px;
       font: inherit;
       outline: none;
+      transition: border-color 0.18s var(--ease), box-shadow 0.18s var(--ease), background 0.18s var(--ease);
     }
     input:focus, select:focus, textarea:focus {
+      background: #0D111A;
       border-color: var(--accent);
-      box-shadow: 0 0 0 3px rgba(108, 124, 255, 0.25);
+      box-shadow: 0 0 0 3px rgba(230, 173, 107, 0.2);
     }
-    textarea { min-height: 96px; resize: vertical; }
+    textarea { min-height: 92px; resize: vertical; }
 
     .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
-    .toggle { display: flex; align-items: center; gap: 8px; cursor: pointer; font-size: 13px; color: var(--text); }
-    .toggle input { width: 16px; height: 16px; accent-color: var(--accent); }
-    input[type="file"] { width: 100%; color: var(--muted); font-size: 13px; }
 
-    button { font: inherit; font-weight: 600; border-radius: 8px; cursor: pointer; transition: transform 0.08s ease, opacity 0.15s ease; }
-    button:active { transform: scale(0.97); }
+    .file-box {
+      background: var(--bg);
+      border: 1px dashed rgba(148, 163, 184, 0.28);
+      border-radius: 11px;
+      padding: 10px;
+    }
+    .file-box input[type="file"] { width: 100%; color: var(--muted); font-size: 12.5px; }
+
+    .check-row {
+      display: flex; align-items: center; gap: 10px;
+      padding: 10px 12px; border-radius: 11px;
+      background: var(--surface-2); border: 1px solid var(--border);
+      cursor: pointer; font-size: 13px;
+    }
+    .check-row input { width: 16px; height: 16px; accent-color: var(--accent); }
+
+    button {
+      font: inherit; font-weight: 600; border-radius: 10px; cursor: pointer;
+      transition: transform 0.14s var(--ease), filter 0.18s var(--ease), border-color 0.18s var(--ease);
+    }
+    button:hover:not(:disabled) { filter: brightness(1.08); transform: translateY(-1px); }
+    button:active:not(:disabled) { transform: scale(0.97); }
     button:disabled { opacity: 0.55; cursor: not-allowed; }
 
-    .btn-primary { width: 100%; padding: 12px 16px; background: var(--accent); color: #fff; border: none; }
-    .btn-copy-all { padding: 8px 14px; background: var(--accent); color: #fff; border: none; font-size: 13px; }
-    .btn-inline { padding: 4px 10px; background: transparent; color: var(--muted); border: 1px solid var(--border); font-size: 12px; }
-    .btn-inline:hover { color: var(--text); border-color: var(--muted); }
-
-    .banner { border-radius: 8px; padding: 12px 16px; margin-bottom: 16px; border: 1px solid var(--border); font-size: 13px; }
-    .banner-error { background: rgba(248, 113, 113, 0.12); border-color: rgba(248, 113, 113, 0.45); color: var(--error); }
-    .banner-warn { background: rgba(245, 185, 66, 0.12); border-color: rgba(245, 185, 66, 0.45); color: var(--warn); }
-    .banner-note { background: var(--bg); color: var(--muted); }
-
-    .token-list { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
-    .token { padding: 2px 8px; border-radius: 6px; font-family: ui-monospace, monospace; font-size: 12px; border: 1px solid rgba(245, 185, 66, 0.45); color: var(--warn); }
-
-    .results-toolbar {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      margin-bottom: 20px;
-      padding-bottom: 16px;
-      border-bottom: 1px solid var(--border);
+    .btn-go {
+      width: 100%;
+      margin-top: 18px;
+      padding: 13px 16px;
+      background: linear-gradient(135deg, #F0BD7D, var(--accent));
+      color: var(--ink-dark);
+      border: none;
+      font-weight: 700;
+      box-shadow: 0 10px 24px rgba(230, 173, 107, 0.22);
     }
 
-    .status-line { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font-size: 13px; font-weight: 600; }
-    .status-pill { padding: 4px 10px; border-radius: 999px; border: 1px solid var(--border); background: var(--bg); color: var(--muted); }
-    .status-ok { color: var(--success); border-color: rgba(45, 212, 191, 0.45); }
-    .status-warn { color: var(--warn); border-color: rgba(245, 185, 66, 0.45); }
+    .btn-copy-all {
+      padding: 9px 15px;
+      background: linear-gradient(135deg, #F0BD7D, var(--accent));
+      color: var(--ink-dark);
+      border: none;
+      font-size: 13px;
+      font-weight: 700;
+    }
 
-    .hero-caption {
-      background: var(--surface-elev);
+    .btn-copy {
+      padding: 5px 11px;
+      background: var(--surface-3);
+      color: #E2E8F0;
       border: 1px solid var(--border);
+      font-size: 12px;
+    }
+    .btn-copy:hover:not(:disabled) { border-color: var(--accent); color: var(--accent); }
+
+    /* Output */
+    .toolbar {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+      gap: 12px; padding-bottom: 16px; margin-bottom: 20px; border-bottom: 1px solid var(--border);
+    }
+    .badges { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    .badge {
+      padding: 5px 12px; border-radius: 999px; font-size: 12px; font-weight: 600;
+      border: 1px solid var(--border); background: var(--surface-2); color: var(--muted);
+    }
+    .badge-provider { color: #7DD3FC; border-color: rgba(125, 211, 252, 0.35); background: rgba(56, 189, 248, 0.1); }
+    .badge-ok { color: var(--ok); border-color: rgba(45, 212, 191, 0.4); background: rgba(45, 212, 191, 0.1); }
+    .badge-warn { color: var(--warn); border-color: rgba(245, 158, 11, 0.42); background: rgba(245, 158, 11, 0.1); }
+
+    .hero {
+      position: relative;
+      background: linear-gradient(160deg, var(--surface-3), var(--surface-2));
+      border: 1px solid var(--border-strong);
       border-radius: var(--radius);
-      padding: 24px;
-      margin-bottom: 20px;
-      opacity: 0;
-      transform: translateY(8px);
-      animation: riseIn 0.25s ease forwards;
+      padding: 22px 24px;
+      margin-bottom: 18px;
+      animation: rise 0.32s var(--ease) both;
     }
-    .hero-caption .body { font-size: 16px; line-height: 1.65; white-space: pre-wrap; margin-top: 12px; }
+    .hero-text { font-size: 16px; line-height: 1.72; white-space: pre-wrap; margin-top: 10px; color: #F8FAFC; }
 
-    .hooks-row {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 12px;
-      margin-bottom: 20px;
+    .hooks {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-bottom: 18px;
     }
-    @media (max-width: 720px) { .hooks-row { grid-template-columns: 1fr; } }
+    @media (max-width: 760px) { .hooks { grid-template-columns: 1fr; } }
 
-    .hook-card, .meta-item {
-      background: var(--bg);
+    .card {
+      background: var(--surface-2);
       border: 1px solid var(--border);
-      border-radius: 10px;
+      border-radius: 13px;
       padding: 16px;
-      opacity: 0;
-      transform: translateY(8px);
-      animation: riseIn 0.25s ease forwards;
+      animation: rise 0.32s var(--ease) both;
     }
-    .meta-list { display: grid; gap: 12px; }
-    .meta-body { white-space: pre-wrap; word-break: break-word; margin-top: 8px; }
-    .row-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .card-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 8px; }
+    .card-kicker { font-size: 11px; font-weight: 700; letter-spacing: 0.09em; text-transform: uppercase; color: var(--muted); }
+    .card-body { white-space: pre-wrap; word-break: break-word; }
 
-    .skeleton {
-      height: 18px;
-      border-radius: 8px;
-      margin-bottom: 12px;
-      background: linear-gradient(90deg, #161f34 25%, #22304f 50%, #161f34 75%);
-      background-size: 200% 100%;
-      animation: shimmer 1.2s infinite linear;
+    .stack { display: grid; gap: 12px; }
+    .tag-chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 6px; }
+    .tag-chip {
+      padding: 4px 10px; border-radius: 999px; font-size: 12.5px;
+      background: rgba(124, 140, 255, 0.12); border: 1px solid rgba(124, 140, 255, 0.28); color: #C7D2FE;
     }
-    .skeleton.hero { height: 148px; }
-    .empty { color: var(--muted); padding: 48px 16px; text-align: center; border: 1px dashed var(--border); border-radius: var(--radius); }
 
-    @keyframes orbit { to { transform: rotate(360deg); } }
-    @keyframes riseIn { to { opacity: 1; transform: translateY(0); } }
-    @keyframes shimmer { 0% { background-position: 200% 0; } 100% { background-position: -200% 0; } }
+    .banner {
+      border-radius: 12px; padding: 12px 15px; margin-bottom: 16px; font-size: 13px; border: 1px solid var(--border);
+      animation: rise 0.24s var(--ease) both;
+    }
+    .banner-err { background: rgba(251, 113, 133, 0.12); border-color: rgba(251, 113, 133, 0.4); color: var(--err); }
+    .banner-warn { background: rgba(245, 158, 11, 0.12); border-color: rgba(245, 158, 11, 0.4); color: var(--warn); }
+    .banner-note { background: var(--bg); color: var(--muted); }
+    .tokens { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+    .tok { font-family: ui-monospace, monospace; font-size: 12px; padding: 2px 8px; border-radius: 6px; border: 1px solid rgba(245, 158, 11, 0.45); }
+
+    .empty {
+      padding: 54px 20px; text-align: center; color: var(--muted);
+      border: 1px dashed rgba(148, 163, 184, 0.25); border-radius: var(--radius);
+    }
+
+    .skel {
+      height: 18px; border-radius: 10px; margin-bottom: 12px;
+      background: linear-gradient(90deg, #141926 20%, #242d44 50%, #141926 80%);
+      background-size: 220% 100%; animation: shimmer 1.35s ease-in-out infinite;
+    }
+    .skel.big { height: 144px; }
+
+    @keyframes spin { to { transform: rotate(360deg); } }
+    @keyframes rise {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes shimmer {
+      0% { background-position: 200% 0; }
+      100% { background-position: -200% 0; }
+    }
 
     @media (prefers-reduced-motion: reduce) {
-      .logo-orbit, .hero-caption, .hook-card, .meta-item, .skeleton, button {
-        animation: none !important; transition: none !important; opacity: 1 !important; transform: none !important;
+      .orbit, .hero, .card, .banner, .skel, button, input, select, textarea {
+        animation: none !important; transition: none !important; transform: none !important; opacity: 1 !important;
       }
     }
   </style>
 </head>
 <body>
   <div class="wrap">
-    <header>
+    <header class="topbar">
       <div class="brand">
-        <svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true">
-          <circle cx="16" cy="16" r="14" fill="none" stroke="#6C7CFF" stroke-width="2"/>
+        <svg width="36" height="36" viewBox="0 0 32 32" aria-hidden="true">
+          <circle cx="16" cy="16" r="14" fill="none" stroke="#E6AD6B" stroke-width="1.75" stroke-opacity="0.8"/>
           <circle cx="16" cy="16" r="5" fill="#2DD4BF"/>
-          <g class="logo-orbit">
-            <circle cx="26" cy="10" r="2.5" fill="#6C7CFF"/>
+          <g class="orbit">
+            <circle cx="26" cy="10" r="2.6" fill="#7C8CFF"/>
           </g>
         </svg>
-        <h1>Creator Caption Engine</h1>
+        <div>
+          <h1 class="brand-title">Creator Caption Engine</h1>
+          <div class="brand-sub">Studio console · numeric guard active · human review required</div>
+        </div>
       </div>
-      <span class="subtitle">Draft console · verify non-numeric claims before posting</span>
+      <div class="channel-pill" title="Default creator channel handle">
+        <span class="channel-dot"></span>
+        <span>@_techorbit_x</span>
+      </div>
     </header>
 
-    <div class="layout">
+    <div class="grid">
       <section class="panel" aria-label="Inputs">
-        <form id="captionForm" novalidate>
-          <div class="group">
-            <div class="group-title">Auth &amp; Subject</div>
+        <form id="form" novalidate>
+          <div class="sec">
+            <p class="sec-label">01 · Auth &amp; Facts</p>
             <div class="field">
               <label for="apiKey">API Key (X-API-Key)</label>
               <input id="apiKey" type="password" autocomplete="off" spellcheck="false" required />
-              <span class="hint">Held in memory only. Never saved to browser storage or cookies.</span>
+              <div class="hint">Memory only. Never saved to browser storage or cookies.</div>
             </div>
             <div class="field">
               <label for="topic">Topic</label>
               <input id="topic" type="text" minlength="3" maxlength="160" required />
             </div>
             <div class="field">
-              <label for="facts">Verified facts</label>
+              <label for="facts">Verified facts (one per line)</label>
               <textarea id="facts" required></textarea>
-              <span class="hint">One fact per line. At least one required.</span>
             </div>
           </div>
 
-          <div class="group">
-            <div class="group-title">Format &amp; Media</div>
+          <div class="sec">
+            <p class="sec-label">02 · Format &amp; Guard</p>
             <div class="field row-2">
               <div>
-                <label for="postFormat">Format</label>
-                <select id="postFormat">
+                <label for="format">Format</label>
+                <select id="format">
                   <option value="reel">reel</option>
                   <option value="carousel">carousel</option>
                   <option value="single_post">single_post</option>
@@ -251,207 +347,214 @@
               </div>
             </div>
             <div class="field">
-              <label for="image">Image (JPEG, PNG, WebP · 5 MB max)</label>
-              <input id="image" type="file" accept="image/jpeg,image/png,image/webp,.jpg,.jpeg,.png,.webp,.heic,.heif" />
+              <label for="image">Image (JPEG, PNG, WebP · ≤ 5 MB)</label>
+              <div class="file-box">
+                <input id="image" type="file" accept="image/jpeg,image/png,image/webp,.jpg,.jpeg,.png,.webp,.heic,.heif" />
+              </div>
             </div>
             <div class="field">
-              <label class="toggle">
+              <label class="check-row">
                 <input id="failClosed" type="checkbox" />
                 <span>Fail closed on unverified numbers (HTTP 422)</span>
               </label>
             </div>
           </div>
 
-          <button id="submitBtn" class="btn-primary" type="submit">Generate draft</button>
+          <button id="submitBtn" class="btn-go" type="submit">Generate draft for @_techorbit_x</button>
         </form>
       </section>
 
       <section class="panel" aria-label="Output">
         <div id="banner"></div>
-        <div id="output" class="empty">No draft yet. Enter a topic and verified facts on the left to generate.</div>
+        <div id="output" class="empty">Enter a topic and verified facts on the left to generate a draft.</div>
       </section>
     </div>
   </div>
 
   <script>
+    const CHANNEL_HANDLE = "@_techorbit_x";
     const MAX_BYTES = 5 * 1024 * 1024;
-    const ALLOWED_TYPES = new Set(["image/jpeg", "image/png", "image/webp"]);
-    const form = document.getElementById("captionForm");
+    const ALLOWED = new Set(["image/jpeg", "image/png", "image/webp"]);
+
+    const form = document.getElementById("form");
     const submitBtn = document.getElementById("submitBtn");
     const bannerEl = document.getElementById("banner");
     const outputEl = document.getElementById("output");
     const apiKeyInput = document.getElementById("apiKey");
 
-    let apiKeyMemory = "";
-    apiKeyInput.addEventListener("input", (e) => { apiKeyMemory = e.target.value; });
+    let apiKeyMem = "";
+    apiKeyInput.addEventListener("input", (e) => { apiKeyMem = e.target.value; });
 
-    function showBanner(type, text, tokens) {
+    function showBanner(kind, msg, tokens) {
       bannerEl.innerHTML = "";
-      const box = document.createElement("div");
-      box.className = "banner " + (type === "warn" ? "banner-warn" : type === "note" ? "banner-note" : "banner-error");
-      const msg = document.createElement("div");
-      msg.textContent = text;
-      box.appendChild(msg);
+      const div = document.createElement("div");
+      div.className = "banner " + (kind === "warn" ? "banner-warn" : kind === "note" ? "banner-note" : "banner-err");
+      div.textContent = msg;
       if (Array.isArray(tokens) && tokens.length) {
         const wrap = document.createElement("div");
-        wrap.className = "token-list";
+        wrap.className = "tokens";
         tokens.forEach((t) => {
-          const el = document.createElement("span");
-          el.className = "token";
-          el.textContent = String(t);
-          wrap.appendChild(el);
+          const s = document.createElement("span");
+          s.className = "tok";
+          s.textContent = String(t);
+          wrap.appendChild(s);
         });
-        box.appendChild(wrap);
+        div.appendChild(wrap);
       }
-      bannerEl.appendChild(box);
+      bannerEl.appendChild(div);
     }
 
     function showSkeleton() {
       outputEl.className = "";
-      outputEl.innerHTML = `
-        <div class="skeleton" style="width:45%"></div>
-        <div class="skeleton hero"></div>
-        <div class="skeleton" style="height:84px"></div>
-        <div class="skeleton" style="height:64px"></div>
-      `;
+      outputEl.innerHTML = '<div class="skel" style="width:42%"></div><div class="skel big"></div><div class="skel" style="height:88px"></div><div class="skel" style="height:66px"></div>';
     }
 
-    async function copyText(text, btn) {
+    async function copyVal(text, btn) {
       try {
         await navigator.clipboard.writeText(text);
         const prev = btn.textContent;
         btn.textContent = "Copied";
         setTimeout(() => { btn.textContent = prev; }, 1200);
       } catch {
-        showBanner("error", "Clipboard write failed. Copy manually.");
+        showBanner("err", "Clipboard write failed. Copy manually.");
       }
     }
 
-    function buildCopyButton(text, isPrimary) {
-      const btn = document.createElement("button");
-      btn.type = "button";
-      btn.className = isPrimary ? "btn-copy-all" : "btn-inline";
-      btn.textContent = isPrimary ? "Copy all" : "Copy";
-      btn.addEventListener("click", () => copyText(text, btn));
-      return btn;
+    function copyBtn(text, primary = false) {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.className = primary ? "btn-copy-all" : "btn-copy";
+      b.textContent = primary ? "Copy all" : "Copy";
+      b.addEventListener("click", () => copyVal(text, b));
+      return b;
     }
 
-    function renderResult(data) {
+    function render(data) {
       outputEl.className = "";
       outputEl.innerHTML = "";
 
-      const toolbar = document.createElement("div");
-      toolbar.className = "results-toolbar";
+      const rawTags = Array.isArray(data.hashtags) ? data.hashtags : [];
+      const tagsLine = rawTags.join(" ");
 
-      const status = document.createElement("div");
-      status.className = "status-line";
-      const provider = document.createElement("span");
-      provider.className = "status-pill";
-      provider.textContent = data.provider_used;
-      const check = document.createElement("span");
-      check.className = "status-pill " + (data.grounded_check_passed ? "status-ok" : "status-warn");
-      check.textContent = data.grounded_check_passed ? "✓ No unverified numbers" : "⚠ Number check flagged";
-      status.appendChild(provider);
-      status.appendChild(check);
+      const bar = document.createElement("div");
+      bar.className = "toolbar";
 
-      const tagsLine = (data.hashtags || []).join(" ");
-      const copyAllPayload = [
-        "CAPTION:", data.caption, "",
+      const badges = document.createElement("div");
+      badges.className = "badges";
+      const p = document.createElement("span");
+      p.className = "badge badge-provider";
+      p.textContent = data.provider_used;
+      const g = document.createElement("span");
+      g.className = "badge " + (data.grounded_check_passed ? "badge-ok" : "badge-warn");
+      g.textContent = data.grounded_check_passed ? "✓ No unverified numbers" : "⚠ Number check flagged";
+      const ch = document.createElement("span");
+      ch.className = "badge";
+      ch.textContent = CHANNEL_HANDLE;
+      badges.append(p, g, ch);
+
+      const copyAllText = [
+        `CHANNEL: ${CHANNEL_HANDLE}`,
+        "CAPTION:", data.caption || "", "",
         "HOOKS:", ...(data.hooks || []).map((h, i) => `${i + 1}. ${h}`), "",
-        "VISUAL HOOK:", data.visual_hook, "",
-        "CTA:", data.cta, "",
-        "PINNED COMMENT:", data.pinned_comment, "",
+        "VISUAL HOOK:", data.visual_hook || "", "",
+        "CTA:", data.cta || "", "",
+        "PINNED COMMENT:", data.pinned_comment || "", "",
         "HASHTAGS:", tagsLine
       ].join("\n");
 
-      toolbar.appendChild(status);
-      toolbar.appendChild(buildCopyButton(copyAllPayload, true));
-      outputEl.appendChild(toolbar);
+      bar.append(badges, copyBtn(copyAllText, true));
+      outputEl.appendChild(bar);
 
       const hero = document.createElement("div");
-      hero.className = "hero-caption";
+      hero.className = "hero";
       hero.style.animationDelay = "0ms";
-      const heroHead = document.createElement("div");
-      heroHead.className = "row-head";
-      const heroTitle = document.createElement("span");
-      heroTitle.className = "group-title";
-      heroTitle.style.margin = "0";
-      heroTitle.textContent = "Primary Caption";
-      heroHead.appendChild(heroTitle);
-      heroHead.appendChild(buildCopyButton(data.caption || "", false));
-      const heroBody = document.createElement("div");
-      heroBody.className = "body";
-      heroBody.textContent = data.caption || "";
-      hero.appendChild(heroHead);
-      hero.appendChild(heroBody);
+      const hh = document.createElement("div");
+      hh.className = "card-head";
+      const hk = document.createElement("span");
+      hk.className = "card-kicker";
+      hk.style.color = "var(--accent)";
+      hk.textContent = "Primary Caption";
+      hh.append(hk, copyBtn(data.caption || "", false));
+      const hb = document.createElement("div");
+      hb.className = "hero-text";
+      hb.textContent = data.caption || "";
+      hero.append(hh, hb);
       outputEl.appendChild(hero);
 
-      const hooksRow = document.createElement("div");
-      hooksRow.className = "hooks-row";
-      (data.hooks || []).forEach((hook, i) => {
-        const card = document.createElement("div");
-        card.className = "hook-card";
-        card.style.animationDelay = `${(i + 1) * 60}ms`;
+      const hooksGrid = document.createElement("div");
+      hooksGrid.className = "hooks";
+      (data.hooks || []).forEach((h, i) => {
+        const c = document.createElement("div");
+        c.className = "card";
+        c.style.animationDelay = `${(i + 1) * 60}ms`;
         const head = document.createElement("div");
-        head.className = "row-head";
-        const lbl = document.createElement("span");
-        lbl.className = "group-title";
-        lbl.style.margin = "0";
-        lbl.textContent = `Hook ${i + 1}`;
-        head.appendChild(lbl);
-        head.appendChild(buildCopyButton(hook, false));
+        head.className = "card-head";
+        const k = document.createElement("span");
+        k.className = "card-kicker";
+        k.textContent = `Hook ${i + 1}`;
+        head.append(k, copyBtn(h, false));
         const body = document.createElement("div");
-        body.className = "meta-body";
-        body.textContent = hook;
-        card.appendChild(head);
-        card.appendChild(body);
-        hooksRow.appendChild(card);
+        body.className = "card-body";
+        body.textContent = h;
+        c.append(head, body);
+        hooksGrid.appendChild(c);
       });
-      outputEl.appendChild(hooksRow);
+      outputEl.appendChild(hooksGrid);
 
-      const metaList = document.createElement("div");
-      metaList.className = "meta-list";
-      [
-        ["Visual hook", data.visual_hook],
-        ["CTA", data.cta],
-        ["Pinned comment", data.pinned_comment],
-        ["Hashtags", tagsLine]
-      ].forEach(([labelText, value], i) => {
-        const item = document.createElement("div");
-        item.className = "meta-item";
-        item.style.animationDelay = `${(i + 4) * 60}ms`;
+      const stack = document.createElement("div");
+      stack.className = "stack";
+      [["Visual hook", data.visual_hook], ["CTA", data.cta], ["Pinned comment", data.pinned_comment]].forEach(([labelText, val], i) => {
+        const c = document.createElement("div");
+        c.className = "card";
+        c.style.animationDelay = `${(i + 4) * 60}ms`;
         const head = document.createElement("div");
-        head.className = "row-head";
-        const lbl = document.createElement("span");
-        lbl.className = "group-title";
-        lbl.style.margin = "0";
-        lbl.textContent = labelText;
-        head.appendChild(lbl);
-        head.appendChild(buildCopyButton(value || "", false));
+        head.className = "card-head";
+        const k = document.createElement("span");
+        k.className = "card-kicker";
+        k.textContent = labelText;
+        head.append(k, copyBtn(val || "", false));
         const body = document.createElement("div");
-        body.className = "meta-body";
-        body.textContent = value || "";
-        item.appendChild(head);
-        item.appendChild(body);
-        metaList.appendChild(item);
+        body.className = "card-body";
+        body.textContent = val || "";
+        c.append(head, body);
+        stack.appendChild(c);
       });
-      outputEl.appendChild(metaList);
 
-      const reminder = document.createElement("div");
-      reminder.className = "banner banner-note";
-      reminder.style.marginTop = "16px";
-      reminder.style.marginBottom = "0";
-      reminder.textContent = "Draft only: numeric checks do not verify non-numeric claims (like display panels, finishes, or camera quality). Read every caption before posting.";
-      outputEl.appendChild(reminder);
+      const tagCard = document.createElement("div");
+      tagCard.className = "card";
+      tagCard.style.animationDelay = "420ms";
+      const th = document.createElement("div");
+      th.className = "card-head";
+      const tk = document.createElement("span");
+      tk.className = "card-kicker";
+      tk.textContent = "Hashtags";
+      th.append(tk, copyBtn(tagsLine, false));
+      const chips = document.createElement("div");
+      chips.className = "tag-chips";
+      rawTags.forEach((t) => {
+        const chip = document.createElement("span");
+        chip.className = "tag-chip";
+        chip.textContent = t;
+        chips.appendChild(chip);
+      });
+      tagCard.append(th, chips);
+      stack.appendChild(tagCard);
+      outputEl.appendChild(stack);
+
+      const note = document.createElement("div");
+      note.className = "banner banner-note";
+      note.style.margin = "16px 0 0";
+      note.textContent = `Draft for ${CHANNEL_HANDLE}: numeric guard does not verify non-numeric claims (like "2024" model years, displays, or camera quality). Review before posting.`;
+      outputEl.appendChild(note);
     }
 
-    function validateImage(file) {
+    function checkFile(file) {
       if (!file) return null;
-      const lower = (file.name || "").toLowerCase();
-      if (lower.endsWith(".heic") || lower.endsWith(".heif") || file.type === "image/heic" || file.type === "image/heif") {
+      const n = (file.name || "").toLowerCase();
+      if (n.endsWith(".heic") || n.endsWith(".heif") || file.type === "image/heic" || file.type === "image/heif") {
         return "HEIC/HEIF is not supported. Convert to JPEG, PNG, or WebP first.";
       }
-      if (!ALLOWED_TYPES.has(file.type)) return "Upload a JPEG, PNG, or WebP image.";
+      if (!ALLOWED.has(file.type)) return "Upload a JPEG, PNG, or WebP image.";
       if (file.size > MAX_BYTES) return "Image exceeds the 5 MB limit.";
       return null;
     }
@@ -462,59 +565,59 @@
 
       const topic = document.getElementById("topic").value.trim();
       const facts = document.getElementById("facts").value.split(/\r?\n/).map((s) => s.trim()).filter(Boolean);
-      const postFormat = document.getElementById("postFormat").value;
+      const post_format = document.getElementById("format").value;
       const angle = document.getElementById("angle").value;
       const failClosed = document.getElementById("failClosed").checked;
-      const imageFile = document.getElementById("image").files[0] || null;
-      const key = apiKeyMemory.trim();
+      const file = document.getElementById("image").files[0] || null;
+      const key = apiKeyMem.trim();
 
-      if (!key) return showBanner("error", "Enter your API key before generating.");
-      if (topic.length < 3 || topic.length > 160) return showBanner("error", "Topic must be 3–160 characters.");
-      if (!facts.length) return showBanner("error", "Add at least one verified fact.");
-      const imgErr = validateImage(imageFile);
-      if (imgErr) return showBanner("error", imgErr);
+      if (!key) return showBanner("err", "Enter your API key before generating.");
+      if (topic.length < 3 || topic.length > 160) return showBanner("err", "Topic must be 3–160 characters.");
+      if (!facts.length) return showBanner("err", "Add at least one verified fact.");
+      const fErr = checkFile(file);
+      if (fErr) return showBanner("err", fErr);
 
       submitBtn.disabled = true;
       showSkeleton();
 
       try {
         let resp;
-        if (imageFile) {
+        if (file) {
           const fd = new FormData();
           fd.append("topic", topic);
           fd.append("verified_facts", JSON.stringify(facts));
-          fd.append("post_format", postFormat);
+          fd.append("post_format", post_format);
           fd.append("angle", angle);
           fd.append("fail_closed", String(failClosed));
-          fd.append("image", imageFile);
+          fd.append("image", file);
           resp = await fetch("/generate-with-image", { method: "POST", headers: { "X-API-Key": key }, body: fd });
         } else {
           resp = await fetch(`/generate?fail_closed=${encodeURIComponent(String(failClosed))}`, {
             method: "POST",
             headers: { "Content-Type": "application/json", "X-API-Key": key },
-            body: JSON.stringify({ topic, post_format: postFormat, angle, verified_facts: facts })
+            body: JSON.stringify({ topic, post_format, angle, verified_facts: facts })
           });
         }
 
         const payload = await resp.json().catch(() => ({}));
-        if (resp.ok) return renderResult(payload);
+        if (resp.ok) return render(payload);
 
         outputEl.className = "empty";
         outputEl.textContent = "No draft rendered.";
 
-        if (resp.status === 401) showBanner("error", "Wrong or missing API key (HTTP 401).");
+        if (resp.status === 401) showBanner("err", "Wrong or missing API key (HTTP 401).");
         else if (resp.status === 422 && payload.detail && Array.isArray(payload.detail.unverified_tokens)) {
-          showBanner("warn", "Blocked by the number check (HTTP 422). Unverified tokens:", payload.detail.unverified_tokens);
+          showBanner("warn", "Blocked by number check (HTTP 422). Unverified tokens:", payload.detail.unverified_tokens);
         } else if (resp.status === 422 && Array.isArray(payload.detail)) {
           const fields = payload.detail.map((d) => (Array.isArray(d.loc) ? d.loc.slice(1).join(".") : "field") + ": " + d.msg).join(" | ");
           showBanner("warn", "Fix input field(s): " + fields);
-        } else if (resp.status === 502) showBanner("error", "Provider failed (HTTP 502). Retry shortly.");
-        else if (resp.status === 503) showBanner("error", "Server missing ENGINE_API_KEY (HTTP 503).");
-        else showBanner("error", typeof payload.detail === "string" ? payload.detail : `Request failed (HTTP ${resp.status}).`);
+        } else if (resp.status === 502) showBanner("err", "Provider failed (HTTP 502). Retry shortly.");
+        else if (resp.status === 503) showBanner("err", "Server missing ENGINE_API_KEY (HTTP 503).");
+        else showBanner("err", typeof payload.detail === "string" ? payload.detail : `Request failed (HTTP ${resp.status}).`);
       } catch {
         outputEl.className = "empty";
         outputEl.textContent = "No draft rendered.";
-        showBanner("error", "Network error while contacting the API.");
+        showBanner("err", "Network error while contacting the API.");
       } finally {
         submitBtn.disabled = false;
       }
