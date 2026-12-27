@@ -5,3 +5,5 @@ __pycache__/
 run1_output.json
 vision_run1.json
 facts.json
+pytest_output.txt
+*_output.json
