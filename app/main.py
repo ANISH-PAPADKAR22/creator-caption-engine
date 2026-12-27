@@ -1,13 +1,13 @@
-from pathlib import Path
-from fastapi.responses import FileResponse
 from io import BytesIO
 import json
 import os
+from pathlib import Path
 import secrets
 from typing import Literal
 
 from dotenv import load_dotenv
 from fastapi import FastAPI, File, Form, Header, HTTPException, UploadFile
+from fastapi.responses import FileResponse
 from PIL import Image, UnidentifiedImageError
 
 from app.facts_guard import check_grounded_numbers
@@ -22,6 +22,7 @@ from app.schemas import CaptionDraft, CaptionRequest, CaptionResponse
 load_dotenv()
 
 MAX_UPLOAD_BYTES = 5 * 1024 * 1024  # 5 MB
+UI_PATH = Path(__file__).with_name("ui.html")
 
 app = FastAPI(title="Creator Caption Engine")
 
@@ -71,13 +72,9 @@ async def health() -> dict[str, str]:
     return {"status": "ok"}
 
 
-UI_PATH = Path(__file__).with_name("ui.html")
-
-
 @app.get("/ui", include_in_schema=False)
 async def ui() -> FileResponse:
     return FileResponse(UI_PATH, media_type="text/html")
-
 
 
 @app.post("/generate", response_model=CaptionResponse)

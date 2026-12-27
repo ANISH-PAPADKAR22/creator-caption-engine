@@ -32,8 +32,7 @@ class CaptionDraft(BaseModel):
     @field_validator("hashtags")
     @classmethod
     def normalize_hashtags(cls, tags: list[str]) -> list[str]:
-        cleaned = [t.strip() if t.strip().startswith("#") else f"#{t.strip()}" for t in tags]
-        return cleaned
+        return [t.strip() if t.strip().startswith("#") else f"#{t.strip()}" for t in tags]
 
 
 class CaptionResponse(CaptionDraft):

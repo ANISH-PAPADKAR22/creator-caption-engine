@@ -20,11 +20,36 @@ def build_gemini_provider(model: str | None = None):
             config=types.GenerateContentConfig(
                 response_mime_type="application/json",
                 response_json_schema=CaptionDraft.model_json_schema(),
-                temperature=0.4,
             ),
         )
         if not response.text:
             raise RuntimeError("Empty Gemini response")
+        return response.text
+
+    return _call
+
+
+def build_gemini_vision_provider(model: str | None = None):
+    api_key = os.getenv("GEMINI_API_KEY")
+    if not api_key:
+        return None
+    model_name = model or os.getenv("GEMINI_MODEL", "gemini-3.5-flash-lite")
+    client = genai.Client(api_key=api_key)
+
+    async def _call(prompt: str, image_bytes: bytes, mime_type: str) -> str:
+        response = await client.aio.models.generate_content(
+            model=model_name,
+            contents=[
+                types.Part.from_bytes(data=image_bytes, mime_type=mime_type),
+                prompt,
+            ],
+            config=types.GenerateContentConfig(
+                response_mime_type="application/json",
+                response_json_schema=CaptionDraft.model_json_schema(),
+            ),
+        )
+        if not response.text:
+            raise RuntimeError("Empty Gemini vision response")
         return response.text
 
     return _call
@@ -60,31 +85,5 @@ def build_groq_provider(model: str | None = None):
         if not content:
             raise RuntimeError("Empty Groq response")
         return content
-
-    return _call
-
-def build_gemini_vision_provider(model: str | None = None):
-    api_key = os.getenv("GEMINI_API_KEY")
-    if not api_key:
-        return None
-    model_name = model or os.getenv("GEMINI_MODEL", "gemini-3.5-flash-lite")
-    client = genai.Client(api_key=api_key)
-
-    async def _call(prompt: str, image_bytes: bytes, mime_type: str) -> str:
-        response = await client.aio.models.generate_content(
-            model=model_name,
-            contents=[
-                types.Part.from_bytes(data=image_bytes, mime_type=mime_type),
-                prompt,
-            ],
-            config=types.GenerateContentConfig(
-                response_mime_type="application/json",
-                response_json_schema=CaptionDraft.model_json_schema(),
-                temperature=0.4,
-            ),
-        )
-        if not response.text:
-            raise RuntimeError("Empty Gemini vision response")
-        return response.text
 
     return _call

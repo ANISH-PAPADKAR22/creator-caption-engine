@@ -25,6 +25,7 @@ _TOKEN_PATTERN = re.compile(
     re.IGNORECASE,
 )
 
+
 _WORD_NUM_PATTERN = re.compile(
     r"\b(?:hundred|thousand|million|billion|lakh|crore)\b",
     re.IGNORECASE,
