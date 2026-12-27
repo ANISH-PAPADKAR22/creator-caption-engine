@@ -20,7 +20,7 @@ _NUMBER_WORDS = {
 
 _TOKEN_PATTERN = re.compile(
     r"(?<!\w)(\d+(?:,\d{3})*(?:\.\d+)?)"
-    r"(?:\s*(%|mah|mp|megapixels?|watts?|w|hz|gb|tb|inches|inch|in|mm|fps)(?![a-z])"
+    r"(?:\s*(%|mah|mp|megapixels?|watts?|w|hz|gb|tb|inches|inch|mm|fps)(?![a-z])"
     r"|([a-z]+)(?![a-z]))?",
     re.IGNORECASE,
 )

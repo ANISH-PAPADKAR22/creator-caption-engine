@@ -146,3 +146,7 @@ def test_spelled_out_magnitude_words_flagged_when_ungrounded():
     )
     assert not ok
     assert "word:1000" in missing
+
+def test_in_as_preposition_is_not_a_unit():
+    tokens = extract_fact_tokens(["1 in 3 people", "3 in your pocket"])
+    assert not any(t.endswith(":in") for t in tokens)
