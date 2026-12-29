@@ -6,6 +6,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>Creator Caption Engine</title>
 <style>
+.count { font-size: 12px; color: var(--muted); }
+.count.over { color: var(--err); }
 :root {
   --bg: #0B0F19;
   --surface: #141B2D;
@@ -363,7 +365,23 @@ function renderResult(data) {
   toolbar.append(status, buildCopy(copyAll, true));
   output.appendChild(toolbar);
 
-  output.appendChild(makeCard("Primary caption", caption, 0, "hero"));
+  const LIMIT = 2200; // must match CaptionDraft.caption max_length
+
+if (data.review_flags && data.review_flags.length) {
+  const box = document.createElement("div");
+  box.className = "banner banner-warn";
+  box.textContent = "Review before posting: " +
+    data.review_flags.map((f) => `"${f.phrase}" in ${f.field}`).join(", ");
+  output.appendChild(box);
+}
+
+const hero = makeCard("Primary caption", caption, 0, "hero");
+const count = document.createElement("span");
+count.className = "count" + (caption.length > LIMIT ? " over" : "");
+count.textContent = `${caption.length} / ${LIMIT}`;
+count.style.marginLeft = "auto";
+hero.querySelector(".card-head").insertBefore(count, hero.querySelector(".card-head button"));
+output.appendChild(hero);
 
   const hooksRow = document.createElement("div");
   hooksRow.className = "hooks";

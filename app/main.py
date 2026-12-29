@@ -1,4 +1,5 @@
 from io import BytesIO
+from app.copy_lint import lint_copy
 import json
 import os
 from pathlib import Path
@@ -175,7 +176,8 @@ async def generate_with_image(
         )
 
     return CaptionResponse(
-        **draft.model_dump(),
-        provider_used="gemini",
-        grounded_check_passed=grounded_ok,
-    )
+            **draft.model_dump(),
+            provider_used=provider_name,  # type: ignore[arg-type]
+            grounded_check_passed=grounded_ok,
+            review_flags=lint_copy(draft.model_dump()),
+        )

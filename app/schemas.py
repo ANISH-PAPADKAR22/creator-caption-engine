@@ -1,4 +1,5 @@
 from typing import Literal
+
 from pydantic import BaseModel, ConfigDict, Field, field_validator
 
 
@@ -17,7 +18,7 @@ class CaptionDraft(BaseModel):
 
     hooks: list[str] = Field(..., min_length=3, max_length=3)
     visual_hook: str = Field(..., min_length=3, max_length=120)
-    caption: str = Field(..., min_length=20, max_length=1800)
+    caption: str = Field(..., min_length=20, max_length=2200)
     cta: str = Field(..., min_length=5, max_length=200)
     pinned_comment: str = Field(..., min_length=5, max_length=240)
     hashtags: list[str] = Field(..., min_length=5, max_length=8)
@@ -32,9 +33,15 @@ class CaptionDraft(BaseModel):
     @field_validator("hashtags")
     @classmethod
     def normalize_hashtags(cls, tags: list[str]) -> list[str]:
-        return [t.strip() if t.strip().startswith("#") else f"#{t.strip()}" for t in tags]
+        cleaned: list[str] = []
+        for t in tags:
+            s = t.strip().lstrip("#").strip()
+            if s:
+                cleaned.append(f"#{s}")
+        return cleaned
 
 
 class CaptionResponse(CaptionDraft):
     provider_used: Literal["gemini", "groq"]
     grounded_check_passed: bool
+    review_flags: list[dict[str, str]] = Field(default_factory=list)
