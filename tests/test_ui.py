@@ -19,3 +19,11 @@ def test_ui_page_serves_html_without_browser_storage():
         "document.cookie",
     ):
         assert forbidden not in body
+
+def test_ui_has_no_bom():
+    client = TestClient(main_module.app)
+    content = client.get("/ui").content
+
+    assert not content.startswith(b"\xef\xbb\xbf")
+    assert not content.startswith(b"\xff\xfe")
+    assert not content.startswith(b"\xfe\xff")
