@@ -1,4 +1,10 @@
 from io import BytesIO
+from fastapi.responses import RedirectResponse
+
+@app.get("/", include_in_schema=False)
+def root() -> RedirectResponse:
+    return RedirectResponse(url="/ui")
+
 from app.copy_lint import lint_copy
 import json
 import os
