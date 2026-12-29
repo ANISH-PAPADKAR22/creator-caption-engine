@@ -1,10 +1,13 @@
 from io import BytesIO
+from fastapi import FastAPI
 from fastapi.responses import RedirectResponse
+
+app = FastAPI(title="Creator Caption Engine")
+
 
 @app.get("/", include_in_schema=False)
 def root() -> RedirectResponse:
     return RedirectResponse(url="/ui")
-
 from app.copy_lint import lint_copy
 import json
 import os
